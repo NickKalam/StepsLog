@@ -5,9 +5,10 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import kotlin.math.abs
 
+data class StepsRecord(val steps:Int,val timestamp:Long,val activeMinutes: Double)
 class StepsSensorListener(
     private val timeProvider: dev.nick.stepcounter.domain.util.TimeProvider,
-    private val onStepsDetected: (steps:Int,timestamp:Long,activeMinutes: Double) -> Unit
+    private val onStepsDetected: (List<StepsRecord>) -> Unit
 ) : SensorEventListener {
 
     var onCadenceUpdated: ((Int) -> Unit)? = null
@@ -79,6 +80,7 @@ class StepsSensorListener(
                     val stepsPerMinute = newSteps / distributionMinutes
                     val remainderSteps = newSteps % distributionMinutes
 
+                    val batchedRecords = mutableListOf<StepsRecord>()
                     for (i in 1..distributionMinutes) {
                         checkAndTriggerCadenceUpdate(stepsPerMinute)
                         val interpolatedTime = currentTimestamp - ((distributionMinutes - i + 1) * ONE_MINUTE_MS)
@@ -90,13 +92,13 @@ class StepsSensorListener(
                             } else {
                                 stepsToLog.toDouble() / ASSUMED_WALKING_CADENCE
                             }
-
-                            onStepsDetected(stepsToLog, interpolatedTime, activeMinutes)
+                            batchedRecords.add(StepsRecord(stepsToLog, interpolatedTime, activeMinutes))
                             onHardwareTotalUpdated?.invoke(lastReportedSteps)
                         }
                     }
                     minuteAccumulatorStart = currentTimestamp
                     stepsInCurrentMinute = 0
+                    onStepsDetected(batchedRecords)
                 } else {
                     stepsInCurrentMinute += newSteps
                     val realTimeElapsed = currentTimestamp - minuteAccumulatorStart
@@ -108,7 +110,7 @@ class StepsSensorListener(
                         minuteAccumulatorStart = currentTimestamp
                         stepsInCurrentMinute = 0
                     }
-                    onStepsDetected(newSteps, currentTimestamp, activeFractionOfMinute)
+                    onStepsDetected(listOf(StepsRecord(newSteps, currentTimestamp, activeFractionOfMinute)))
                     onHardwareTotalUpdated?.invoke(lastReportedSteps)
                 }
             }
@@ -123,7 +125,8 @@ class StepsSensorListener(
     private fun checkAndTriggerCadenceUpdate(stepsInMinute: Int) {
 
         if (stepsInMinute >= MIN_ACTIVE_STEPS ) {
-            internalCadence=((internalCadence * 0.70) + (stepsInMinute * 0.30)).toInt()
+            val cappedStepsInMinute=stepsInMinute.coerceIn(MIN_ACTIVE_STEPS,130)
+            internalCadence=((internalCadence * 0.70) + (cappedStepsInMinute * 0.30)).toInt()
             val deviation = abs(internalCadence - currentCadence).toDouble()/currentCadence
             val threshold= if (currentCadence<110) DEVIATION_THRESHOLD_NORMAL else  DEVIATION_THRESHOLD_HIGH
             if(deviation >= threshold)

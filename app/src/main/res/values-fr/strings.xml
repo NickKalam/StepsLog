@@ -15,6 +15,10 @@
     <string name="overwrite_data_title">Écraser les données existantes ?</string>
     <string name="overwrite_data_text">L\'importation supprimera et remplacera votre historique de pas actuel. Voulez-vous vraiment continuer ?</string>
     <string name="import_button_text">Importer</string>
+    <string name="export_successful">Exportation réussie</string>
+    <string name="export_failed">Échec de l\'exportation</string>
+    <string name="import_successful">Importation réussie</string>
+    <string name="import_failed">Échec de l\'importation</string>
 
     <!--History screen strings-->
     <string name="history_title">Historique des pas</string>

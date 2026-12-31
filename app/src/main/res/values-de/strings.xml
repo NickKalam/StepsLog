@@ -15,6 +15,10 @@
     <string name="overwrite_data_title">Vorhandene Daten überschreiben?</string>
     <string name="overwrite_data_text">Beim Importieren von Schrittdaten wird Ihr aktueller Schrittverlauf gelöscht und ersetzt. Möchten Sie wirklich fortfahren?</string>
     <string name="import_button_text">Importieren</string>
+    <string name="export_successful">Export erfolgreich</string>
+    <string name="export_failed">Export fehlgeschlagen</string>
+    <string name="import_successful">Import erfolgreich</string>
+    <string name="import_failed">Import fehlgeschlagen</string>
 
     <!--History screen strings-->
     <string name="history_title">Schrittverlauf</string>

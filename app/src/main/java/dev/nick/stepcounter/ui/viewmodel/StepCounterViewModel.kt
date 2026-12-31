@@ -26,7 +26,10 @@ import javax.inject.Inject
 import kotlin.math.floor
 
 sealed interface StepCounterEvent {
-    data class ShowMessage(val message: String) : StepCounterEvent
+    object ExportSuccess : StepCounterEvent
+    data class ExportFailed(val errorMessage: String?) : StepCounterEvent
+    object ImportSuccess : StepCounterEvent
+    data class ImportFailed(val errorMessage: String?) : StepCounterEvent
 }
 @HiltViewModel
 class StepCounterViewModel @Inject constructor(
@@ -152,10 +155,10 @@ class StepCounterViewModel @Inject constructor(
         viewModelScope.launch {
             stepRecordsTransferUseCase.exportDataToCsv(uri)
                 .onSuccess {
-                    _uiEvent.send(StepCounterEvent.ShowMessage("Export successful"))
+                    _uiEvent.send(StepCounterEvent.ExportSuccess)
                 }
                 .onFailure { error ->
-                    _uiEvent.send(StepCounterEvent.ShowMessage("Export failed: ${error.localizedMessage}"))
+                    _uiEvent.send(StepCounterEvent.ExportFailed(error.localizedMessage))
                     error.printStackTrace()
                 }
         }
@@ -165,11 +168,11 @@ class StepCounterViewModel @Inject constructor(
         viewModelScope.launch {
             stepRecordsTransferUseCase.importDataFromCsv(uri)
                 .onSuccess {
-                    _uiEvent.send(StepCounterEvent.ShowMessage("Import successful"))
+                    _uiEvent.send(StepCounterEvent.ImportSuccess)
                     refreshDateIfNeeded() // Refresh UI data if import changes today's stats
                 }
                 .onFailure { error ->
-                    _uiEvent.send(StepCounterEvent.ShowMessage("Import failed: ${error.localizedMessage}"))
+                    _uiEvent.send(StepCounterEvent.ImportFailed(error.localizedMessage))
                     error.printStackTrace()
                 }
         }

@@ -15,6 +15,10 @@
     <string name="overwrite_data_title">Substituir dados existentes?</string>
     <string name="overwrite_data_text">A importação de dados de passos excluirá e substituirá seu histórico atual. Tem certeza de que deseja continuar?</string>
     <string name="import_button_text">Importar</string>
+    <string name="export_successful">Exportação concluída</string>
+    <string name="export_failed">Falha na exportação</string>
+    <string name="import_successful">Importação concluída</string>
+    <string name="import_failed">Falha na importação</string>
 
     <!--History screen strings-->
     <string name="history_title">Histórico de passos</string>

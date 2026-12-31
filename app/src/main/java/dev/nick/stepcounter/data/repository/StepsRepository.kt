@@ -9,11 +9,11 @@ import java.time.ZoneId
 
 class StepsRepository (private val stepsDao: StepsDao) {
 
-    suspend fun saveSteps(steps: Int,timestamp:Long=System.currentTimeMillis()) {
-        val entity = StepsEntity(steps = steps, timestamp =timestamp)
-        stepsDao.insert(entity)
-    }
 
+    suspend fun saveStepsBatch(stepsList: List<StepsEntity>)
+    {
+        stepsDao.insertAll(stepsList)
+    }
     suspend fun deleteOldSteps() {
         val zone = ZoneId.systemDefault()
         val oneYearAgo = LocalDate.now(zone)

@@ -55,11 +55,15 @@ fun StepCounterRoute(
     val isTrackingActive = context.hasRequiredPermissions()
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { event ->
-            when (event) {
-                is StepCounterEvent.ShowMessage -> {
-                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
-                }
+            val message=when (event) {
+                is StepCounterEvent.ExportSuccess ->context.getString(R.string.export_successful)
+                is StepCounterEvent.ExportFailed ->context.getString(R.string.export_failed)
+                is StepCounterEvent.ImportSuccess ->context.getString(R.string.import_successful)
+                is StepCounterEvent.ImportFailed ->context.getString(R.string.import_failed)
             }
+
+
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
     }
     val exportLauncher = rememberLauncherForActivityResult(

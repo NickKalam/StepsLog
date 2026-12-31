@@ -13,6 +13,7 @@ import android.os.IBinder
 import androidx.annotation.RequiresPermission
 import androidx.core.app.ServiceCompat
 import dagger.hilt.android.AndroidEntryPoint
+import dev.nick.stepcounter.data.entity.StepsEntity
 import dev.nick.stepcounter.data.repository.StepsRepository
 import dev.nick.stepcounter.data.repository.UserPreferencesRepository
 import dev.nick.stepcounter.data.sensor.StepsSensorListener
@@ -43,13 +44,14 @@ class StepTrackingService : Service() {
     @Inject lateinit var stepNotificationManager: StepNotificationManager
     private var hasNotified=false
     private var currentStepsGoal=0
-    private lateinit var sensorManager: SensorManager
-    private var stepSensor: Sensor? = null
-    private lateinit var listener: StepsSensorListener
-    private var dailyStepJob: Job? = null
-    private var pendingCalorieDelta: Double = 0.0
-    private var pendingMinutesDelta: Double = 0.0
-    private var lastDataStoreWriteTime: Long = 0L
+    private lateinit var sensorManager:SensorManager
+    private var stepSensor:Sensor? = null
+    private lateinit var listener:StepsSensorListener
+    private var dailyStepJob:Job? = null
+    private var pendingCalorieDelta:Double = 0.0
+    private var pendingMinutesDelta:Double = 0.0
+    private var pendingStepsDelta: Int = 0
+    private var lastDataStoreWriteTime:Long = 0L
     private var lastHardwareTotal:Int=-1
     private var currentProfile: dev.nick.stepcounter.data.datastore.UserMeasurements.UserProfile? = null
 
@@ -114,35 +116,57 @@ class StepTrackingService : Service() {
         sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
         stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
 
-        listener = StepsSensorListener(timeProvider) { newSteps,timestamp,activeMinutes ->
+        listener = StepsSensorListener(timeProvider) { batch ->
             serviceScope.launch {
-                repository.saveSteps(newSteps,timestamp)
-
                 val profile = currentProfile ?: userPreferencesRepository.userProfileFlow.first()
 
-                val deltaKcal = calculateActiveCaloriesDelta(profile.cadence, profile.weight, activeMinutes)
+                val today = LocalDate.now().toEpochDay()
+                if (profile.lastTrackedDate < today) {
+                    userPreferencesRepository.resetDailyStats()
+                    userPreferencesRepository.updateUserCadence(90)
+                    repository.deleteOldSteps()
+                    hasNotified = false
+                    return@launch
+                }
 
-                pendingCalorieDelta += deltaKcal
-                pendingMinutesDelta += activeMinutes
+                // 1. Map to database entities and save to SQLite in one highly-efficient transaction
+                val entities = batch.map { StepsEntity(steps = it.steps, timestamp = it.timestamp) }
+                repository.saveStepsBatch(entities)
+
+                // 2. Accumulate deltas safely inside this single coroutine
+                var batchCalories = 0.0
+                var batchMinutes = 0.0
+                var batchSteps = 0
+
+                batch.forEach { record ->
+                    // Fixes the calorie inflation by calculating cadence exactly for this record
+                    val recordCadence = if (record.activeMinutes > 0) (record.steps / record.activeMinutes).toInt() else 0
+                    batchCalories += calculateActiveCaloriesDelta(recordCadence, profile.weight, record.activeMinutes)
+                    batchMinutes += record.activeMinutes
+                    batchSteps += record.steps
+                }
+
+                pendingCalorieDelta += batchCalories
+                pendingMinutesDelta += batchMinutes
+                pendingStepsDelta += batchSteps
 
                 val currentTime = timeProvider.currentTimeMillis()
-                if (currentTime - lastDataStoreWriteTime >= DATASTORE_WRITE_INTERVAL_MS) {
+                if (currentTime - lastDataStoreWriteTime >= DATASTORE_WRITE_INTERVAL_MS || pendingStepsDelta >= 50) {
 
-                    if(profile.stepsGoal>currentStepsGoal && hasNotified)
-                        hasNotified=false
-                    currentStepsGoal=profile.stepsGoal
+                    if (profile.stepsGoal > currentStepsGoal && hasNotified) hasNotified = false
+                    currentStepsGoal = profile.stepsGoal
 
                     userPreferencesRepository.updateUserActiveCalories(profile.activeCaloriesToday + pendingCalorieDelta)
                     userPreferencesRepository.updateUserActiveMinutes(profile.activeMinutesToday + pendingMinutesDelta)
-                    if(lastHardwareTotal>0)
-                        userPreferencesRepository.updateUserLastSteps(lastHardwareTotal)
+
+                    if (lastHardwareTotal > 0) userPreferencesRepository.updateUserLastSteps(lastHardwareTotal)
                     userPreferencesRepository.updateLastTrackedDate(LocalDate.now().toEpochDay())
 
                     pendingCalorieDelta = 0.0
                     pendingMinutesDelta = 0.0
+                    pendingStepsDelta = 0
                     lastDataStoreWriteTime = currentTime
                 }
-
             }
         }
 
@@ -164,8 +188,9 @@ class StepTrackingService : Service() {
         serviceScope.launch {
             val profile = userPreferencesRepository.userProfileFlow.first()
             val savedBaseline = profile.lastHardwareSteps
+            val today = LocalDate.now().toEpochDay()
 
-            if (savedBaseline > 0) {
+            if (savedBaseline > 0 && profile.lastTrackedDate == today) {
                 listener.setLastReportedSteps(savedBaseline, timeProvider.currentTimeMillis())
             }
             listener.onHardwareTotalUpdated = { newHardwareTotal ->
@@ -205,7 +230,6 @@ class StepTrackingService : Service() {
     @OptIn(FlowPreview::class)
     private fun startObservingSteps(){
         dailyStepJob?.cancel()
-
         dailyStepJob=serviceScope.launch {
             val zoneId = ZoneId.systemDefault()
             val startOfDay = LocalDate.now().atStartOfDay(zoneId).toInstant().toEpochMilli()

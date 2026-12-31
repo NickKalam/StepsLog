@@ -16,6 +16,10 @@
     <string name="overwrite_data_title">Αντικατάσταση υπαρχόντων δεδομένων;</string>
     <string name="overwrite_data_text">Η εισαγωγή δεδομένων θα διαγράψει και θα αντικαταστήσει το τρέχον ιστορικό βημάτων σας. Είστε σίγουροι ότι θέλετε να συνεχίσετε;</string>
     <string name="import_button_text">Εισαγωγή</string>
+    <string name="export_successful">Επιτυχής εξαγωγή</string>
+    <string name="export_failed">Αποτυχία εξαγωγής</string>
+    <string name="import_successful">Επιτυχής εισαγωγή</string>
+    <string name="import_failed">Αποτυχία εισαγωγής</string>
 
     <!--History screen strings-->
     <string name="history_title">Ιστορικό βημάτων</string>

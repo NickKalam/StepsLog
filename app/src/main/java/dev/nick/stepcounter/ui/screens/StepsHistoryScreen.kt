@@ -1,6 +1,7 @@
 package dev.nick.stepcounter.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -94,6 +97,10 @@ fun StepHistoryScreen(
         history.associateBy { it.day }
     }
 
+    val monthlySteps = remember(history , currentMonth ){
+        val prefix = currentMonth.toString()
+        history.asSequence(). filter{ it.day.startsWith(prefix)}.sumOf{it.totalSteps}
+    }
     val selectedRecord = stepsByDate[selectedDay]
 
     val dateFormatter = remember {
@@ -112,6 +119,7 @@ fun StepHistoryScreen(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+
         item(span = { GridItemSpan(7) }) {
             Spacer(modifier = Modifier.height(16.dp))
         }
@@ -123,7 +131,7 @@ fun StepHistoryScreen(
                 modifier = Modifier.padding(bottom = 16.dp)
             )
         }
-
+        
         item(span = { GridItemSpan(7) }) {
             Row(
                 modifier = Modifier
@@ -154,6 +162,45 @@ fun StepHistoryScreen(
                         Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = "Next Month"
                     )
+                }
+            }
+        }
+
+        item(span = { GridItemSpan(7) }) {
+            Box(modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp, bottom = 32.dp),
+                contentAlignment = Alignment.Center)
+            {
+                OutlinedCard(
+                    shape = CircleShape,
+                    modifier = Modifier.size(210.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
+                    ) {
+                        Text(
+                            text = currentMonth.format(monthFormatter),
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center
+                        )
+
+                        Text(
+                            text = if (monthlySteps >= 0)
+                                stringResource(
+                                    R.string.history_steps_count,
+                                    NumberFormat.getIntegerInstance().format(monthlySteps)
+                                )
+                            else
+                                stringResource(R.string.history_no_activity),
+                            style = MaterialTheme.typography.headlineSmall,
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }
@@ -233,5 +280,6 @@ fun StepHistoryScreen(
                 }
             }
         }
+
     }
 }

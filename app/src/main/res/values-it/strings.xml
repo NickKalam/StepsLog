@@ -15,6 +15,10 @@
     <string name="overwrite_data_title">Sovrascrivere i dati esistenti?</string>
     <string name="overwrite_data_text">L\'importazione dei dati eliminerà e sostituirà la cronologia dei passi attuale. Sei sicuro di voler procedere?</string>
     <string name="import_button_text">Importa</string>
+    <string name="export_successful">Esportazione riuscita</string>
+    <string name="export_failed">Esportazione non riuscita</string>
+    <string name="import_successful">Importazione riuscita</string>
+    <string name="import_failed">Importazione non riuscita</string>
 
     <!--History screen strings-->
     <string name="history_title">Cronologia passi</string>

@@ -63,6 +63,7 @@ class StepRecordsTransferUseCase @Inject constructor(
                 }
             } ?: throw IllegalStateException("Unable to open input stream")
 
+
             if (importedRecords.isNotEmpty()) {
                 stepsRepository.restoreHistory(importedRecords)
 
@@ -80,6 +81,9 @@ class StepRecordsTransferUseCase @Inject constructor(
                     userPreferencesRepository.updateUserActiveCalories(estimatedCalories)
                 }
             }
+            else
+                throw IllegalArgumentException("Invalid file format or no step data found.")
+
         }
     }
 

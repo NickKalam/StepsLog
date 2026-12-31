@@ -15,6 +15,10 @@
     <string name="overwrite_data_title">Перезаписать существующие данные?</string>
     <string name="overwrite_data_text">Импорт данных удалит и заменит вашу текущую историю шагов. Вы уверены, что хотите продолжить?</string>
     <string name="import_button_text">Импорт</string>
+    <string name="export_successful">Экспорт успешно завершен</string>
+    <string name="export_failed">Ошибка экспорта</string>
+    <string name="import_successful">Импорт успешно завершен</string>
+    <string name="import_failed">Ошибка импорта</string>
 
     <!--History screen strings-->
     <string name="history_title">История шагов</string>
