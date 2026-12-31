@@ -4,8 +4,11 @@ A modern, lightweight, and privacy-first Android step tracker. Built entirely wi
 
 **No ads, no gamification, and 100% offline data storage.**
 
-![Steps Log Dashboard](pics/dashboard.jpg) ![Steps Log History Calendar](pics/history.jpg) ![Steps Log Foreground Notification](pics/notification.jpg)
-
+<p align="center">
+  <img src="pics/dashboard.jpg" alt="Steps Log Dashboard" width="220" />
+  <img src="pics/history.jpg" alt="Steps Log History Calendar" width="220" />
+  <img src="pics/notification.jpg" alt="Steps Log Foreground Notification" width="220" />
+</p>
 ## 📥 Download & Install (Recommended)
 
 You can install the latest signed release directly on your Android device without building from source:
