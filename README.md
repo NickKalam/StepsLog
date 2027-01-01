@@ -13,7 +13,7 @@ A modern, lightweight, and privacy-first Android step tracker. Built entirely wi
 
 You can install the latest signed release directly on your Android device without building from source:
 
-1. Go to the [Releases](https://github.com/NickKalam/Steps-Log/releases) page and download the **Steps Log v1.1** `.apk` file.
+1. Go to the [Releases](https://github.com/NickKalam/StepsLog/releases) page and download the **StepsLog v1.1** `.apk` file.
 2. Open the downloaded APK and allow **Install from unknown sources** if prompted.
 3. Launch the app and grant the required **Physical Activity** and **Notifications** permissions.
 
@@ -61,4 +61,24 @@ The UI layer safely observes data streams using `collectAsStateWithLifecycle()`,
 ### Build Instructions
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/NickKalam/Steps-Log.git](https://github.com/NickKalam/Steps-Log.git)
+   git clone [https://github.com/NickKalam/StepsLog.git](https://github.com/NickKalam/StepsLog.git)
+2. Open the project in Android Studio.
+3. Sync Gradle and run the app on your physical device.
+4. Grant the required Physical Activity and Notifications permissions upon launch.
+
+### GitHub Release Notes — `v1.1`
+
+```markdown
+## What's New in Steps Log v1.1
+
+### ✨ Features & UI
+* Added a **circular monthly steps summary** in the History tab displaying cumulative steps for the selected month.
+* Refactored History calendar to support **month-by-month navigation**.
+
+### 🐛 Fixes & Accuracy
+* Fixed **missing active minutes recovery** after background service restarts.
+* Improved **walking minutes and calorie (kcal) calculations** using proportional active time.
+* Updated default CSV export filename to **`stepslog_backup.csv`**.
+
+### 📦 Installation
+Download the signed APK attached below, install it on your Android device (allow unknown sources if prompted), and grant **Physical Activity** and **Notifications** permissions on first launch.
